@@ -86,7 +86,7 @@ The portal stays the main record and sends copies to Zoho (`portal/lib/zoho.ts`)
 
 - Website tour requests become **Leads** in Zoho CRM (the email to the farm still goes out).
 - Boarders become CRM **Contacts** and Zoho Books **Customers** when added or edited, or with *Sync all boarders now*.
-- Monthly board invoices are **recurring invoices in Zoho Books** (due on the 1st); each boarder sees theirs on their portal page with a pay link.
+- Monthly board invoices are **recurring invoices in Zoho Books** (due on the 1st); each boarder sees theirs on their portal page. The Pay/View buttons to Books are hidden for now; set `INVOICE_PAY_LINKS=1` (`sudo buckshavenfarm-secret INVOICE_PAY_LINKS`) to show them.
 - **Sign in with Zoho** on the login page, for anyone whose Zoho email matches their portal account.
 
 Setup: create a *Server-based Application* at api-console.zoho.com with redirect URIs

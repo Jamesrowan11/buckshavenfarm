@@ -81,7 +81,7 @@ export default async function IntegrationsPage({
           <ul style={{ paddingLeft: "1.1rem", fontSize: ".9rem", lineHeight: 1.7 }}>
             <li><strong>Tour requests</strong> from the website become <strong>Leads</strong> in Zoho CRM (the email to the farm still goes out).</li>
             <li><strong>Boarders</strong> become <strong>Contacts</strong> in CRM and <strong>Customers</strong> in Zoho Books, when added or edited here or with “Sync all boarders now”. Invoices go to the boarder's billing email if set.</li>
-            <li><strong>Invoices</strong> made in Zoho Books show on each boarder's portal page, with a link to view and pay.</li>
+            <li><strong>Invoices</strong> made in Zoho Books show on each boarder's portal page (amount, due date, paid or not).</li>
             <li><strong>Sign in with Zoho</strong> on the login page, for anyone whose Zoho email matches their portal account.</li>
           </ul>
         </div>
@@ -92,7 +92,6 @@ export default async function IntegrationsPage({
             <li>In Books: <strong>Sales → Recurring Invoices → New</strong>.</li>
             <li>Pick the boarder, add the board item and price, <strong>Repeat every: Month</strong>, start on the <strong>1st</strong> of next month, <strong>Payment terms: Due on Receipt</strong>, and choose to send it automatically.</li>
             <li>Repeat for each boarder. Books makes and emails the invoice on the 1st every month.</li>
-            <li>To take card payments: <strong>Settings → Online Payments</strong> in Books (for example Stripe).</li>
           </ol>
         </div>
       </div>

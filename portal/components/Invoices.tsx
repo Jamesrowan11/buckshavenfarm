@@ -10,6 +10,10 @@ function statusBadge(i: Invoice) {
   return <span className="badge badge--amber">due</span>;
 }
 
+// The "Pay" / "View" buttons (to Zoho Books' invoice page) are hidden for now.
+// To show them again: sudo buckshavenfarm-secret INVOICE_PAY_LINKS  (value: 1)
+const PAY_LINKS = process.env.INVOICE_PAY_LINKS === "1";
+
 /** Board invoices from Zoho Books for one boarder. Renders nothing if Books isn't set up for them. */
 export default async function Invoices({ user, title = "Board invoices" }: { user: { zohoBooksId: string | null }; title?: string }) {
   let invoices: Invoice[] | null;
@@ -38,7 +42,7 @@ export default async function Invoices({ user, title = "Board invoices" }: { use
       ) : (
         <div className="tbl-wrap">
           <table className="tbl tbl--nowrap">
-            <thead><tr><th>Invoice</th><th className="hide-sm">Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Invoice</th><th className="hide-sm">Date</th><th>Amount</th><th>Status</th>{PAY_LINKS && <th></th>}</tr></thead>
             <tbody>
               {invoices.map((i) => (
                 <tr key={i.id}>
@@ -46,7 +50,7 @@ export default async function Invoices({ user, title = "Board invoices" }: { use
                   <td className="hide-sm">{day(i.date)}</td>
                   <td>{money(i.total, i.currency)}{i.balance > 0 && i.balance !== i.total ? <span className="muted"> ({money(i.balance, i.currency)} left)</span> : null}</td>
                   <td>{statusBadge(i)}</td>
-                  <td>{i.url ? <a className="btn btn--ghost btn--sm" href={i.url} target="_blank" rel="noopener noreferrer">{i.balance > 0 ? "Pay" : "View"}</a> : null}</td>
+                  {PAY_LINKS && <td>{i.url ? <a className="btn btn--ghost btn--sm" href={i.url} target="_blank" rel="noopener noreferrer">{i.balance > 0 ? "Pay" : "View"}</a> : null}</td>}
                 </tr>
               ))}
             </tbody>
