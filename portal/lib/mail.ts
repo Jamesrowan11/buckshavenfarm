@@ -26,8 +26,10 @@ function parseAddress(s: string): { address: string; name?: string } {
 }
 
 async function viaZeptoMail(token: string, mail: Mail) {
-  const host = process.env.ZEPTOMAIL_API_HOST || "api.zeptomail.com";
-  if (!/^api\.zeptomail\.[a-z.]+$/.test(host)) throw new Error("ZEPTOMAIL_API_HOST must look like api.zeptomail.com");
+  // ZeptoMail now lives in Zoho CPaaS (cpaas.zoho.com, same /v1.1/email API). Older
+  // ZeptoMail accounts use api.zeptomail.com: set ZEPTOMAIL_API_HOST for those.
+  const host = process.env.ZEPTOMAIL_API_HOST || "cpaas.zoho.com";
+  if (!/^(api\.zeptomail|cpaas\.zoho)\.[a-z.]+$/.test(host)) throw new Error("ZEPTOMAIL_API_HOST must look like cpaas.zoho.com or api.zeptomail.com");
   const reply = mail.replyTo ? parseAddress(mail.replyTo) : null;
   const res = await fetch(`https://${host}/v1.1/email`, {
     method: "POST",
