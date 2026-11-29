@@ -55,7 +55,7 @@ export default async function LoginPage({
           </a>
         )}
         <p style={{ textAlign: "center", marginTop: "1rem", fontSize: ".86rem" }}>
-          First time here? <a href="/portal/setup">Set your password</a>
+          <a href="/portal/forgot">Forgot your password?</a> · First time? <a href="/portal/setup">Set your password</a>
         </p>
       </form>
     </div>
