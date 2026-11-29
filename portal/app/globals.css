@@ -170,3 +170,9 @@ label.fld { display: block; font-size: .74rem; letter-spacing: .08em; text-trans
   .tv th, .tv td { padding: .5em .45em; }
   .tv-cols { grid-template-columns: 1fr; }
 }
+.tbl--nowrap td, .tbl--nowrap th { white-space: nowrap; }
+@media (max-width: 600px) { .tbl--nowrap td, .tbl--nowrap th { padding: .55rem .6rem; } }
+.show-sm { display: none; }
+.tbl-wrap { max-width: 100%; }
+@media (max-width: 600px) { .hide-sm { display: none; } .show-sm { display: inline; } .tbl--nowrap .show-sm { white-space: nowrap; } }
+.main { min-width: 0; } /* let wide tables scroll inside the page instead of widening it */

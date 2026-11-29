@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
+import { syncBoarderQuietly } from "@/lib/zoho";
 
 function strOrNull(v: FormDataEntryValue | null): string | null {
   const s = String(v ?? "").trim();
@@ -28,6 +29,7 @@ export async function createBoarder(formData: FormData) {
       role: "BOARDER",
     },
   });
+  await syncBoarderQuietly(user.id); // copy to Zoho CRM + Books, if connected
   revalidatePath("/admin/boarders");
   redirect(`/admin/boarders/${user.id}`);
 }
@@ -43,6 +45,7 @@ export async function updateBoarder(userId: string, formData: FormData) {
       active: formData.get("active") === "on",
     },
   });
+  await syncBoarderQuietly(userId);
   revalidatePath(`/admin/boarders/${userId}`);
   revalidatePath("/admin/boarders");
 }

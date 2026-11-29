@@ -58,6 +58,8 @@ model User {
   phone        String?
   billingEmail String? // invoices go here when it differs from login email
   active       Boolean  @default(true)
+  zohoCrmId    String?  // Zoho CRM contact id (boarders), see lib/zoho.ts
+  zohoBooksId  String?  // Zoho Books customer id (boarders)
   createdAt    DateTime @default(now())
 
   horses            HorseOwner[]
@@ -265,4 +267,11 @@ model AdminNote {
   createdAt   DateTime @default(now())
 
   createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+/// Small key/value store for settings the portal manages itself (the Zoho connection).
+model Setting {
+  key       String   @id @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
 }

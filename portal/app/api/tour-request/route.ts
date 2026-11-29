@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendMail } from "@/lib/mail";
+import { crmAddTourLead } from "@/lib/zoho";
 import {
   allowGlobalSend,
   allowRequest,
@@ -118,6 +119,9 @@ export async function POST(req: Request) {
     console.error("tour-request: mail failed:", err);
     return NextResponse.json({ ok: false, error: "Mail could not be sent." }, { status: 500, headers: noStore });
   }
+
+  // Also a lead in Zoho CRM, if connected (never blocks the request).
+  void crmAddTourLead({ name, email, phone, interest, message });
 
   if (SEND_AUTO_REPLY) {
     sendMail({

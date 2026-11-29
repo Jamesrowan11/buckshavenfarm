@@ -80,6 +80,20 @@ It asks for the value (hidden), saves it and restarts the site.
 | App log (incl. tour requests without email) | `journalctl -u buckshavenfarm -n 100` |
 | Restart | `sudo systemctl restart buckshavenfarm` |
 
+## Zoho (CRM, Books, Sign in with Zoho)
+
+The portal stays the main record and sends copies to Zoho (`portal/lib/zoho.ts`):
+
+- Website tour requests become **Leads** in Zoho CRM (the email to the farm still goes out).
+- Boarders become CRM **Contacts** and Zoho Books **Customers** when added or edited, or with *Sync all boarders now*.
+- Monthly board invoices are **recurring invoices in Zoho Books** (due on the 1st); each boarder sees theirs on their portal page with a pay link.
+- **Sign in with Zoho** on the login page, for anyone whose Zoho email matches their portal account.
+
+Setup: create a *Server-based Application* at api-console.zoho.com with redirect URIs
+`https://buckshavenfarm.com/portal/api/zoho/callback` and `https://buckshavenfarm.com/portal/api/auth/zoho/callback`,
+save its keys with `sudo buckshavenfarm-secret ZOHO_CLIENT_ID` and `sudo buckshavenfarm-secret ZOHO_CLIENT_SECRET`,
+then click **Admin → Integrations → Connect Zoho**. The Zoho refresh token is stored in the database, encrypted with a key derived from `AUTH_SECRET`.
+
 ## Local development
 
 ```bash
