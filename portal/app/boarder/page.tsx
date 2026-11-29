@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { fmtDate, BARN_LABEL } from "@/lib/format";
+import Invoices from "@/components/Invoices";
 
 export default async function BoarderHome() {
   const session = await requireRole("BOARDER", "ADMIN");
@@ -16,8 +17,11 @@ export default async function BoarderHome() {
     },
   });
 
+  const me = await db.user.findUnique({ where: { id: session.uid }, select: { zohoBooksId: true } });
+
   return (
     <>
+      {me && <Invoices user={me} />}
       <div className="page-head">
         <div>
           <h1>My horses</h1>

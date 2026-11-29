@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Invoices from "@/components/Invoices";
 import { db } from "@/lib/db";
 import {
   updateBoarder, addEmergencyContact, deleteEmergencyContact, resetBoarderPassword,
@@ -25,6 +26,8 @@ export default async function BoarderDetail({ params }: { params: Promise<{ id: 
         </div>
         <Link href="/admin/boarders" className="btn btn--ghost btn--sm">← All boarders</Link>
       </div>
+
+      <Invoices user={boarder} title="Board invoices (Zoho Books)" />
 
       <div className="grid grid--2">
         <div>
