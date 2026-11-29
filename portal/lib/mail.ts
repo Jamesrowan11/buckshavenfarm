@@ -13,6 +13,11 @@ import fs from "fs";
 
 export const MAIL_FROM = process.env.MAIL_FROM || "Bucks Haven Farm Website <noreply@buckshavenfarm.com>";
 
+/** Can email actually leave the server (ZeptoMail token or sendmail)? Otherwise it only goes to the log. */
+export function mailConfigured(): boolean {
+  return !!process.env.ZEPTOMAIL_TOKEN?.trim() || fs.existsSync("/usr/sbin/sendmail");
+}
+
 type Mail = { to: string; subject: string; text: string; replyTo?: string };
 
 function parseAddress(s: string): { address: string; name?: string } {

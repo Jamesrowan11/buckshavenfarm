@@ -6,6 +6,9 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { syncBoarderQuietly } from "@/lib/zoho";
+import { cookies } from "next/headers";
+import crypto from "node:crypto";
+import { createLoginLink, sendBoarderWelcome } from "@/lib/welcome";
 
 function strOrNull(v: FormDataEntryValue | null): string | null {
   const s = String(v ?? "").trim();
@@ -15,7 +18,9 @@ function strOrNull(v: FormDataEntryValue | null): string | null {
 export async function createBoarder(formData: FormData) {
   await requireRole("ADMIN");
   const email = String(formData.get("email") || "").trim().toLowerCase();
-  const password = String(formData.get("password") || "") || Math.random().toString(36).slice(2, 10) + "Bh!";
+  // Without a temp password the account gets an unguessable one; the boarder
+  // chooses their own from the welcome email's link.
+  const password = String(formData.get("password") || "") || crypto.randomBytes(24).toString("base64url");
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) redirect(`/admin/boarders/${existing.id}?exists=1`);
 
@@ -30,8 +35,17 @@ export async function createBoarder(formData: FormData) {
     },
   });
   await syncBoarderQuietly(user.id); // copy to Zoho CRM + Books, if connected
+  let welcome = "";
+  if (formData.get("sendWelcome") === "on") {
+    try {
+      welcome = (await sendBoarderWelcome(user.id)) === "logged" ? "logged" : "sent";
+    } catch (e) {
+      console.error("[welcome] failed:", (e as Error).message);
+      welcome = "failed";
+    }
+  }
   revalidatePath("/admin/boarders");
-  redirect(`/admin/boarders/${user.id}`);
+  redirect(`/admin/boarders/${user.id}${welcome ? `?welcome=${welcome}` : ""}`);
 }
 
 export async function updateBoarder(userId: string, formData: FormData) {
@@ -83,4 +97,28 @@ export async function resetBoarderPassword(userId: string, formData: FormData) {
     data: { passwordHash: await bcrypt.hash(password, 12) },
   });
   revalidatePath(`/admin/boarders/${userId}`);
+}
+
+/** Email the welcome (with a fresh set-password link) again. */
+export async function resendWelcome(userId: string) {
+  await requireRole("ADMIN");
+  let welcome = "sent";
+  try {
+    welcome = (await sendBoarderWelcome(userId)) === "logged" ? "logged" : "sent";
+  } catch (e) {
+    console.error("[welcome] failed:", (e as Error).message);
+    welcome = "failed";
+  }
+  revalidatePath(`/admin/boarders/${userId}`);
+  redirect(`/admin/boarders/${userId}?welcome=${welcome}`);
+}
+
+/** A set-password link to copy and text to the boarder (shown once, for 2 minutes, to this admin). */
+export async function makeSetupLink(userId: string) {
+  await requireRole("ADMIN");
+  const link = await createLoginLink(userId, "welcome");
+  (await cookies()).set(`bhf_link_${userId}`, link, {
+    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", maxAge: 120, path: "/portal/admin",
+  });
+  redirect(`/admin/boarders/${userId}?link=1`);
 }

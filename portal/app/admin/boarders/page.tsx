@@ -50,8 +50,11 @@ export default async function BoardersPage({
           <div className="fld-row--3 fld-row">
             <label className="fld">Phone<input name="phone" /></label>
             <label className="fld">Billing email (if different)<input type="email" name="billingEmail" /></label>
-            <label className="fld">Temp password<input name="password" placeholder="auto-generated if blank" /></label>
+            <label className="fld">Temp password (optional)<input name="password" placeholder="leave blank: they choose one" /></label>
           </div>
+          <label className="check" style={{ marginBottom: ".8rem" }}>
+            <input type="checkbox" name="sendWelcome" defaultChecked /> Email them a welcome: their info on file, a link to set their password, and how the portal works
+          </label>
           <button className="btn btn--gold">Create Boarder</button>
         </form>
       </div>

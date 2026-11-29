@@ -80,6 +80,15 @@ It asks for the value (hidden), saves it and restarts the site.
 | App log (incl. tour requests without email) | `journalctl -u buckshavenfarm -n 100` |
 | Restart | `sudo systemctl restart buckshavenfarm` |
 
+## New boarders: welcome email
+
+When you add a boarder (Admin → Boarders), the portal emails them a welcome: what's on file (name, email,
+phone, billing email, horses, emergency contacts), a one-time link to choose their password (7 days),
+the sign-in address, what the portal shows, how billing works (due on the 1st), and who to call.
+Each boarder's page has **Send welcome email again** and **Get a set-password link** (to copy and text).
+The login page has **Forgot your password?** (2-hour link by email). Only hashes of these links are stored.
+Email needs `ZEPTOMAIL_TOKEN` on the server; without it messages only go to the app log.
+
 ## Zoho (CRM, Books, Sign in with Zoho)
 
 The portal stays the main record and sends copies to Zoho (`portal/lib/zoho.ts`):

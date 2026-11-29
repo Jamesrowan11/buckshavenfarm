@@ -60,6 +60,7 @@ model User {
   active       Boolean  @default(true)
   zohoCrmId    String?  // Zoho CRM contact id (boarders), see lib/zoho.ts
   zohoBooksId  String?  // Zoho Books customer id (boarders)
+  welcomeSentAt DateTime? // last welcome email (lib/welcome.ts)
   createdAt    DateTime @default(now())
 
   horses            HorseOwner[]
@@ -76,6 +77,7 @@ model User {
   clockLogs         ClockLog[]
   adminNotes        AdminNote[]
   documents         Document[]
+  loginLinks        LoginLink[]
 }
 
 model Horse {
@@ -274,4 +276,19 @@ model Setting {
   key       String   @id @db.VarChar(100)
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+/// One-time links to set a password: the welcome email for new accounts, and "forgot password".
+model LoginLink {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(64) // sha256 of the token; the token itself is only in the email
+  purpose   String    @db.VarChar(20)         // welcome | reset
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
