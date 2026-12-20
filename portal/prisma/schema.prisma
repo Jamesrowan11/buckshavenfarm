@@ -78,6 +78,7 @@ model User {
   adminNotes        AdminNote[]
   documents         Document[]
   loginLinks        LoginLink[]
+  wifiSessions      WifiSession[]
 }
 
 model Horse {
@@ -291,4 +292,27 @@ model LoginLink {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// One sign-in on the farm guest Wi-Fi (Starlink landing page -> /portal/wifi).
+/// Boarders and staff sign in with their account; visitors leave their details
+/// and the daily Wi-Fi code.
+model WifiSession {
+  id        String   @id @default(cuid())
+  userId    String?
+  level     String   @db.VarChar(20)  // boarder | staff | visitor
+  name      String   @db.VarChar(200)
+  email     String?  @db.VarChar(200)
+  phone     String?  @db.VarChar(50)
+  context   String   @db.Text         // what the router added to the landing page URL, as JSON
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(400)
+  released  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
 }

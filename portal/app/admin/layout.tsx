@@ -22,6 +22,7 @@ const NAV = [
     { href: "/admin/notes", label: "Notes" },
     { href: "/admin/users", label: "Users" },
     { href: "/admin/integrations", label: "Integrations" },
+    { href: "/admin/wifi", label: "Guest Wi-Fi" },
   ]},
 ];
 
